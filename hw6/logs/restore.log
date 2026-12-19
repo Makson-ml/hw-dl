@@ -1,0 +1,22 @@
+Silver rows: 149
+Spark SQL: lh.go.gold.snapshots
+committed_at | snapshot_id | parent_id | operation
+2026-12-19 20:09:15.614000 | 3812277381091665369 | NULL | append
+2026-12-19 20:09:18.590000 | 3531491174558279712 | 3812277381091665369 | overwrite
+name | type | snapshot_id
+hw3 | TAG | 3812277381091665369
+main | BRANCH | 3531491174558279712
+Spark SQL: VERSION AS OF 'hw3' vs current
+n | max_paid | occurrences
+1 | 16 | 895
+2 | 8 | 3665
+3 | 6 | 13130
+n | stacks | shown_30 | shown_10 | changed | mismatches | invalid
+1 | 194 | 0 | 1 | 1 | 0 | 0
+2 | 1790 | 0 | 0 | 0 | 0 | 0
+3 | 7931 | 0 | 0 | 0 | 0 | 0
+stack | vacancies | paid | median_30 | median_10
+golang | 104 | 16 | NULL | 225000.00
+PyIceberg hw3: rows=9915, medians=0
+PyIceberg main: rows=9915, medians=1
+OK

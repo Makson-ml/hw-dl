@@ -1,0 +1,92 @@
+PySpark 4.0.1 PyIceberg 0.10.0
+Catalog: /lake/catalog.sqlite Spark master: local[4]
+CSV sha256: 034648b158a921ff2a926809060f10d8f0481e71fbce97160a457d9d4bae9911
+Bronze: 10000 rows, 42 string columns, Parquet
+Quality checks (failed rows):
+  required_fields      0
+  unique_id            0
+  publication_date     0
+  skills_array         0
+  salary_fields        0
+  salary_order         0
+  currency_rate        0
+  net_range            0
+Silver partition spec: [
+  1000: published_on_month: month(2)
+]
+Silver by month (Spark SQL)
+month | file_count | record_count
+2023-12 | 1 | 13
+2024-01 | 1 | 11
+2024-02 | 1 | 31
+2024-03 | 1 | 15
+2024-04 | 1 | 1
+2024-07 | 1 | 5
+2024-08 | 1 | 50
+2024-09 | 1 | 23
+go_rows | unique_ids | no_skills | with_pay | gross | fx
+149 | 149 | 12 | 20 | 3 | 3
+published_on | currency | low | high | gross | rate | net_rub
+2024-01-19 | USD | 4000.00 | 6500.00 | False | 88.6610 | 465470.25
+2024-02-22 | RUR | 200000.00 | NULL | True | 1.0000 | 174000.00
+2024-07-05 | USD | 3000.00 | 5000.00 | False | 88.1205 | 352482.00
+2024-08-27 | EUR | NULL | 550.00 | False | 102.4927 | 56370.99
+2024-08-27 | RUR | NULL | 105000.00 | True | 1.0000 | 91350.00
+2024-08-30 | RUR | NULL | 400000.00 | True | 1.0000 | 348000.00
+HW3: exact match on all 9915 keys
+n=1 stacks=194 occurrences=895 top10=10/10
+ 1  golang                               104  paid=16
+ 2  go                                    64  paid=8
+ 3  postgresql                            60  paid=9
+ 4  docker                                39  paid=5
+ 5  linux                                 35  paid=1
+ 6  sql                                   33  paid=7
+ 7  git                                   32  paid=6
+ 8  kubernetes                            31  paid=4
+ 9  python                                25  paid=3
+10  redis                                 23  paid=3
+n=2 stacks=1790 occurrences=3665 top10=10/10
+ 1  golang,postgresql                     45  paid=8
+ 2  go,golang                             33  paid=7
+ 3  golang,sql                            29  paid=7
+ 4  docker,postgresql                     29  paid=4
+ 5  golang,kubernetes                     29  paid=3
+ 6  docker,golang                         28  paid=3
+ 7  go,postgresql                         25  paid=2
+ 8  git,golang                            24  paid=5
+ 9  postgresql,sql                        23  paid=6
+10  golang,linux                          22  paid=1
+n=3 stacks=7931 occurrences=13130 top10=10/10
+ 1  docker,golang,postgresql              20  paid=3
+ 2  golang,postgresql,sql                 20  paid=6
+ 3  docker,golang,kubernetes              17  paid=1
+ 4  golang,postgresql,rabbitmq            17  paid=4
+ 5  golang,kubernetes,postgresql          16  paid=3
+ 6  git,golang,postgresql                 15  paid=4
+ 7  docker,git,golang                     14  paid=2
+ 8  docker,git,postgresql                 14  paid=3
+ 9  docker,postgresql,sql                 14  paid=3
+10  docker,golang,sql                     13  paid=3
+HW3 salary: 38/38 groups match under original rules
+Tag hw3 created. Recomputing with threshold=10
+Spark SQL: lh.go.gold.snapshots
+committed_at | snapshot_id | parent_id | operation
+2026-12-19 20:09:15.614000 | 3812277381091665369 | NULL | append
+2026-12-19 20:09:18.590000 | 3531491174558279712 | 3812277381091665369 | overwrite
+name | type | snapshot_id
+hw3 | TAG | 3812277381091665369
+main | BRANCH | 3531491174558279712
+Spark SQL: VERSION AS OF 'hw3' vs current
+n | max_paid | occurrences
+1 | 16 | 895
+2 | 8 | 3665
+3 | 6 | 13130
+n | stacks | shown_30 | shown_10 | changed | mismatches | invalid
+1 | 194 | 0 | 1 | 1 | 0 | 0
+2 | 1790 | 0 | 0 | 0 | 0 | 0
+3 | 7931 | 0 | 0 | 0 | 0 | 0
+stack | vacancies | paid | median_30 | median_10
+golang | 104 | 16 | NULL | 225000.00
+PyIceberg hw3: rows=9915, medians=0
+PyIceberg main: rows=9915, medians=1
+OK

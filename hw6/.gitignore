@@ -1,0 +1,10 @@
+__pycache__/
+lake/
+*.csv.tmp
+vacancies.*
+*.jsonl
+.work/
+artifacts/
+spark-warehouse/
+derby.log
+metastore_db/
