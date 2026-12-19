@@ -1,0 +1,4 @@
+minio version DEVELOPMENT.2025-05-24T17-08-30Z (commit-id=ecde75f9112f8410cb6cacb4b76193f1475b587e)
+Runtime: go1.24.2 linux/amd64
+License: GNU AGPLv3 - https://www.gnu.org/licenses/agpl-3.0.html
+Copyright: 2015-2025 MinIO, Inc.

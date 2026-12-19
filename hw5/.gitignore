@@ -1,0 +1,7 @@
+*.jsonl
+hh/
+hh.zip
+*.kubeconfig
+__pycache__/
+.env
+.work/

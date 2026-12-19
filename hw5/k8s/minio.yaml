@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lake
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 1Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio
+spec:
+  selector: {app: minio}
+  ports:
+    - {port: 9000, targetPort: 9000}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minio
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: minio}
+  template:
+    metadata:
+      labels: {app: minio}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {fsGroup: 1001}
+      volumes:
+        - name: storage
+          persistentVolumeClaim: {claimName: lake}
+      containers:
+        - name: minio
+          image: bitnamilegacy/minio:latest
+          imagePullPolicy: Never
+          command: ["minio", "server", "/data", "--console-address", ":9001"]
+          envFrom:
+            - secretRef: {name: s3-server}
+          volumeMounts:
+            - {name: storage, mountPath: /data}
+          readinessProbe:
+            httpGet: {path: /minio/health/ready, port: 9000}
+            periodSeconds: 2
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "2", memory: 768Mi}

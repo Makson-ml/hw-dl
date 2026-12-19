@@ -1,0 +1,111 @@
+2026-12-19 18:06:05 +0300
+$ kubectl --context kind-hw5-go -n hw5 apply -f k8s/priority.yaml
+priorityclass.scheduling.k8s.io/hw5-low created
+priorityclass.scheduling.k8s.io/hw5-high created
+$ kubectl --context kind-hw5-go -n hw5 apply -f k8s/cpu-holder.yaml
+pod/cpu-holder created
+$ kubectl --context kind-hw5-go -n hw5 wait --timeout=120s --for=condition=Ready pod/cpu-holder
+pod/cpu-holder condition met
+$ kubectl --context kind-hw5-go -n hw5 apply -f k8s/cpu-wait.yaml
+pod/cpu-wait created
+$ kubectl --context kind-hw5-go -n hw5 wait --for=jsonpath={.status.conditions[0].reason}=Unschedulable pod/cpu-wait --timeout=60s
+pod/cpu-wait condition met
+$ kubectl --context kind-hw5-go -n hw5 get pods
+NAME                     READY   STATUS      RESTARTS   AGE
+cpu-holder               1/1     Running     0          2s
+cpu-wait                 0/1     Pending     0          1s
+minio-64b64f6bcd-kd4fc   1/1     Running     0          38s
+pairs-map-0-q9j9x        0/1     Completed   0          22s
+pairs-map-1-g69kt        0/1     Completed   0          22s
+pairs-map-2-df7pp        0/1     Completed   0          22s
+pairs-map-3-k2fzp        0/1     Completed   0          22s
+pairs-oom-vbpxp          0/1     OOMKilled   0          61s
+pairs-profile-kk8jz      0/1     Completed   0          55s
+pairs-reduce-79t87       0/1     Completed   0          9s
+pairs-single-tt7l2       0/1     Completed   0          47s
+$ kubectl --context kind-hw5-go -n hw5 describe pod/cpu-wait
+Name:                 cpu-wait
+Namespace:            hw5
+Priority:             -100
+Priority Class Name:  hw5-low
+Service Account:      default
+Node:                 <none>
+Labels:               <none>
+Annotations:          <none>
+Status:               Pending
+IP:
+IPs:                  <none>
+Containers:
+  sleeper:
+    Image:      hw5-pairs:1
+    Port:       <none>
+    Host Port:  <none>
+    Command:
+      python
+      -c
+      import time; time.sleep(600)
+    Limits:
+      cpu:     12
+      memory:  64Mi
+    Requests:
+      cpu:        12
+      memory:     32Mi
+    Environment:  <none>
+    Mounts:       <none>
+Conditions:
+  Type           Status
+  PodScheduled   False
+Volumes:         <none>
+QoS Class:       Burstable
+Node-Selectors:  <none>
+Tolerations:     node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                 node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  2s    default-scheduler  0/1 nodes are available: 1 Insufficient cpu. no new claims to deallocate, preemption: 0/1 nodes are available: 1 No preemption victims found for incoming pod.
+$ kubectl --context kind-hw5-go -n hw5 delete pod/cpu-holder
+pod "cpu-holder" deleted from hw5 namespace
+$ kubectl --context kind-hw5-go -n hw5 wait --timeout=120s --for=condition=Ready pod/cpu-wait
+pod/cpu-wait condition met
+$ kubectl --context kind-hw5-go -n hw5 get pods
+NAME                     READY   STATUS      RESTARTS   AGE
+cpu-wait                 1/1     Running     0          6s
+minio-64b64f6bcd-kd4fc   1/1     Running     0          43s
+pairs-map-0-q9j9x        0/1     Completed   0          27s
+pairs-map-1-g69kt        0/1     Completed   0          27s
+pairs-map-2-df7pp        0/1     Completed   0          27s
+pairs-map-3-k2fzp        0/1     Completed   0          27s
+pairs-oom-vbpxp          0/1     OOMKilled   0          66s
+pairs-profile-kk8jz      0/1     Completed   0          60s
+pairs-reduce-79t87       0/1     Completed   0          14s
+pairs-single-tt7l2       0/1     Completed   0          52s
+$ kubectl --context kind-hw5-go -n hw5 apply -f k8s/urgent.yaml
+pod/urgent created
+$ kubectl --context kind-hw5-go -n hw5 wait --timeout=120s --for=condition=Ready pod/urgent
+pod/urgent condition met
+$ kubectl --context kind-hw5-go -n hw5 wait --for=delete pod/cpu-wait --timeout=60s
+
+$ kubectl --context kind-hw5-go -n hw5 get pods
+NAME                     READY   STATUS      RESTARTS   AGE
+minio-64b64f6bcd-kd4fc   1/1     Running     0          49s
+pairs-map-0-q9j9x        0/1     Completed   0          33s
+pairs-map-1-g69kt        0/1     Completed   0          33s
+pairs-map-2-df7pp        0/1     Completed   0          33s
+pairs-map-3-k2fzp        0/1     Completed   0          33s
+pairs-oom-vbpxp          0/1     OOMKilled   0          72s
+pairs-profile-kk8jz      0/1     Completed   0          66s
+pairs-reduce-79t87       0/1     Completed   0          20s
+pairs-single-tt7l2       0/1     Completed   0          58s
+urgent                   1/1     Running     0          5s
+$ kubectl --context kind-hw5-go -n hw5 get events --field-selector=involvedObject.name=cpu-wait --sort-by=.metadata.creationTimestamp
+LAST SEEN   TYPE      REASON             OBJECT         MESSAGE
+12s         Warning   FailedScheduling   pod/cpu-wait   0/1 nodes are available: 1 Insufficient cpu. no new claims to deallocate, preemption: 0/1 nodes are available: 1 No preemption victims found for incoming pod.
+7s          Normal    Scheduled          pod/cpu-wait   Successfully assigned hw5/cpu-wait to hw5-go-control-plane
+7s          Normal    Pulled             pod/cpu-wait   Container image "hw5-pairs:1" already present on machine
+7s          Normal    Created            pod/cpu-wait   Created container: sleeper
+7s          Normal    Started            pod/cpu-wait   Started container sleeper
+5s          Normal    Preempted          pod/cpu-wait   Preempted by pod fd03bd12-b929-4408-b4c8-6f53123c63fd on node hw5-go-control-plane
+5s          Normal    Killing            pod/cpu-wait   Stopping container sleeper
+$ kubectl --context kind-hw5-go -n hw5 delete pod/urgent
+pod "urgent" deleted from hw5 namespace

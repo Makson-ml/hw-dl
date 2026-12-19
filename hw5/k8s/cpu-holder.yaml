@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cpu-holder
+spec:
+  priorityClassName: hw5-low
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: sleeper
+      image: hw5-pairs:1
+      imagePullPolicy: Never
+      command: ["python", "-c", "import time; time.sleep(600)"]
+      resources:
+        requests: {cpu: "12", memory: 32Mi}
+        limits: {cpu: "12", memory: 64Mi}

@@ -1,0 +1,82 @@
+[
+  {
+    "rank": 1,
+    "pair": [
+      "golang",
+      "postgresql"
+    ],
+    "count": 45
+  },
+  {
+    "rank": 2,
+    "pair": [
+      "go",
+      "golang"
+    ],
+    "count": 33
+  },
+  {
+    "rank": 3,
+    "pair": [
+      "golang",
+      "sql"
+    ],
+    "count": 29
+  },
+  {
+    "rank": 4,
+    "pair": [
+      "docker",
+      "postgresql"
+    ],
+    "count": 29
+  },
+  {
+    "rank": 5,
+    "pair": [
+      "golang",
+      "kubernetes"
+    ],
+    "count": 29
+  },
+  {
+    "rank": 6,
+    "pair": [
+      "docker",
+      "golang"
+    ],
+    "count": 28
+  },
+  {
+    "rank": 7,
+    "pair": [
+      "go",
+      "postgresql"
+    ],
+    "count": 25
+  },
+  {
+    "rank": 8,
+    "pair": [
+      "git",
+      "golang"
+    ],
+    "count": 24
+  },
+  {
+    "rank": 9,
+    "pair": [
+      "postgresql",
+      "sql"
+    ],
+    "count": 23
+  },
+  {
+    "rank": 10,
+    "pair": [
+      "golang",
+      "linux"
+    ],
+    "count": 22
+  }
+]

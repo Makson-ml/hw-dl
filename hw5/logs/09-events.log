@@ -1,0 +1,13 @@
+cpu-wait                 1ff19cec-b23f-4f6a-b77d-5b19a9dc5b3f   FailedScheduling        0/1 nodes are available: 1 Insufficient cpu. no new claims to deallocate, preemption: 0/1 nodes are available: 1 No preemption victims found for incoming pod.
+cpu-wait                 1ff19cec-b23f-4f6a-b77d-5b19a9dc5b3f   Scheduled               Successfully assigned hw5/cpu-wait to hw5-go-control-plane
+cpu-wait                 1ff19cec-b23f-4f6a-b77d-5b19a9dc5b3f   Pulled                  Container image "hw5-pairs:1" already present on machine
+cpu-wait                 1ff19cec-b23f-4f6a-b77d-5b19a9dc5b3f   Created                 Created container: sleeper
+cpu-wait                 1ff19cec-b23f-4f6a-b77d-5b19a9dc5b3f   Started                 Started container sleeper
+cpu-wait                 1ff19cec-b23f-4f6a-b77d-5b19a9dc5b3f   Preempted               Preempted by pod fd03bd12-b929-4408-b4c8-6f53123c63fd on node hw5-go-control-plane
+cpu-wait                 1ff19cec-b23f-4f6a-b77d-5b19a9dc5b3f   Killing                 Stopping container sleeper
+urgent                   fd03bd12-b929-4408-b4c8-6f53123c63fd   FailedScheduling        0/1 nodes are available: 1 Insufficient cpu.
+urgent                   fd03bd12-b929-4408-b4c8-6f53123c63fd   Scheduled               Successfully assigned hw5/urgent to hw5-go-control-plane
+urgent                   fd03bd12-b929-4408-b4c8-6f53123c63fd   Pulled                  Container image "hw5-pairs:1" already present on machine
+urgent                   fd03bd12-b929-4408-b4c8-6f53123c63fd   Created                 Created container: sleeper
+urgent                   fd03bd12-b929-4408-b4c8-6f53123c63fd   Started                 Started container sleeper
+urgent                   fd03bd12-b929-4408-b4c8-6f53123c63fd   Killing                 Stopping container sleeper

@@ -1,0 +1,104 @@
+2026-12-19 18:05:29 +0300
+$ kubectl --context kind-hw5-go -n hw5 apply -f k8s/minio.yaml
+persistentvolumeclaim/lake created
+service/minio created
+deployment.apps/minio created
+$ kubectl --context kind-hw5-go -n hw5 rollout status deployment/minio --timeout=150s
+Waiting for deployment "minio" rollout to finish: 0 of 1 updated replicas are available...
+deployment "minio" successfully rolled out
+$ kubectl --context kind-hw5-go -n hw5 get pods,svc,pvc
+NAME                         READY   STATUS      RESTARTS   AGE
+pod/minio-64b64f6bcd-kd4fc   1/1     Running     0          7s
+pod/pairs-oom-vbpxp          0/1     OOMKilled   0          30s
+pod/pairs-profile-kk8jz      0/1     Completed   0          24s
+pod/pairs-single-tt7l2       0/1     Completed   0          16s
+
+NAME            TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/minio   ClusterIP   10.96.22.194   <none>        9000/TCP   7s
+
+NAME                         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/lake   Bound    pvc-a069d437-b59f-4e15-a3fa-0cefd2edf09f   1Gi        RWO            standard       <unset>                 7s
+s3://hh-lake/vacancies.jsonl bytes=55004037 sha256=a27bb00a17e4679d3e84b4daad78fabce51f82e697f9b400717371a038cc9170
+$ kubectl --context kind-hw5-go -n hw5 apply -f k8s/map.yaml
+job.batch/pairs-map created
+$ kubectl --context kind-hw5-go -n hw5 wait --for=condition=Complete --timeout=150s job/pairs-map
+job.batch/pairs-map condition met
+$ kubectl --context kind-hw5-go -n hw5 get pods -l job-name=pairs-map -o name
+pod/pairs-map-0-q9j9x
+pod/pairs-map-1-g69kt
+pod/pairs-map-2-df7pp
+pod/pairs-map-3-k2fzp
+$ kubectl --context kind-hw5-go -n hw5 get pod/pairs-map-0-q9j9x -o custom-columns=NAME:.metadata.name,REASON:.status.containerStatuses[0].state.terminated.reason,EXIT:.status.containerStatuses[0].state.terminated.exitCode,START:.status.startTime,END:.status.containerStatuses[0].state.terminated.finishedAt
+NAME                REASON      EXIT   START                  END
+pairs-map-0-q9j9x   Completed   0      2026-12-19T15:05:46Z   2026-12-19T15:05:52Z
+$ kubectl --context kind-hw5-go -n hw5 logs pod/pairs-map-0-q9j9x
+mode=map endpoint=http://minio:9000 object=s3://hh-lake/vacancies.jsonl
+bytes=55004037 etag="c0625f9f83f767860e1c17f0e877437a"
+index=0 range=[0,13751009)
+output=parts/0.json rows=2469 unique=710 sum=978
+sha256=3b133edad822ad76d49b184a7dcdc56696d21ac9ff331982406a920fd1ee98b9
+elapsed_s=1.538 rss_MiB=51.02
+cgroup_peak_MiB=42.473
+$ kubectl --context kind-hw5-go -n hw5 get pod/pairs-map-1-g69kt -o custom-columns=NAME:.metadata.name,REASON:.status.containerStatuses[0].state.terminated.reason,EXIT:.status.containerStatuses[0].state.terminated.exitCode,START:.status.startTime,END:.status.containerStatuses[0].state.terminated.finishedAt
+NAME                REASON      EXIT   START                  END
+pairs-map-1-g69kt   Completed   0      2026-12-19T15:05:46Z   2026-12-19T15:05:52Z
+$ kubectl --context kind-hw5-go -n hw5 logs pod/pairs-map-1-g69kt
+mode=map endpoint=http://minio:9000 object=s3://hh-lake/vacancies.jsonl
+bytes=55004037 etag="c0625f9f83f767860e1c17f0e877437a"
+index=1 range=[13751009,27502018)
+output=parts/1.json rows=2468 unique=726 sum=1005
+sha256=7d8c04bc3fc5aca24dc882b336484d5e1fa6c7a3a8e4f2f69ccf7a1e0e9b54bc
+elapsed_s=1.478 rss_MiB=50.64
+cgroup_peak_MiB=42.602
+$ kubectl --context kind-hw5-go -n hw5 get pod/pairs-map-2-df7pp -o custom-columns=NAME:.metadata.name,REASON:.status.containerStatuses[0].state.terminated.reason,EXIT:.status.containerStatuses[0].state.terminated.exitCode,START:.status.startTime,END:.status.containerStatuses[0].state.terminated.finishedAt
+NAME                REASON      EXIT   START                  END
+pairs-map-2-df7pp   Completed   0      2026-12-19T15:05:46Z   2026-12-19T15:05:51Z
+$ kubectl --context kind-hw5-go -n hw5 logs pod/pairs-map-2-df7pp
+mode=map endpoint=http://minio:9000 object=s3://hh-lake/vacancies.jsonl
+bytes=55004037 etag="c0625f9f83f767860e1c17f0e877437a"
+index=2 range=[27502018,41253027)
+output=parts/2.json rows=2545 unique=483 sum=701
+sha256=b936c7a5fab58d66702e49633613751bb505d610e6171af8a861ed0ea3ef6962
+elapsed_s=1.549 rss_MiB=50.51
+cgroup_peak_MiB=43.293
+$ kubectl --context kind-hw5-go -n hw5 get pod/pairs-map-3-k2fzp -o custom-columns=NAME:.metadata.name,REASON:.status.containerStatuses[0].state.terminated.reason,EXIT:.status.containerStatuses[0].state.terminated.exitCode,START:.status.startTime,END:.status.containerStatuses[0].state.terminated.finishedAt
+NAME                REASON      EXIT   START                  END
+pairs-map-3-k2fzp   Completed   0      2026-12-19T15:05:46Z   2026-12-19T15:05:52Z
+$ kubectl --context kind-hw5-go -n hw5 logs pod/pairs-map-3-k2fzp
+mode=map endpoint=http://minio:9000 object=s3://hh-lake/vacancies.jsonl
+bytes=55004037 etag="c0625f9f83f767860e1c17f0e877437a"
+index=3 range=[41253027,55004037)
+output=parts/3.json rows=2518 unique=709 sum=981
+sha256=a4a95f28aa7736bbbb470b1eb0062fbce4612945a53939c40651883a3345441a
+elapsed_s=1.460 rss_MiB=50.89
+cgroup_peak_MiB=42.121
+$ kubectl --context kind-hw5-go -n hw5 get job pairs-map -o custom-columns=JOB:.metadata.name,INDEXES:.status.completedIndexes
+JOB         INDEXES
+pairs-map   0-3
+$ kubectl --context kind-hw5-go -n hw5 apply -f k8s/reduce.yaml
+job.batch/pairs-reduce created
+$ kubectl --context kind-hw5-go -n hw5 wait --for=condition=Complete --timeout=150s job/pairs-reduce
+job.batch/pairs-reduce condition met
+$ kubectl --context kind-hw5-go -n hw5 get pods -l job-name=pairs-reduce -o name
+pod/pairs-reduce-79t87
+$ kubectl --context kind-hw5-go -n hw5 get pod/pairs-reduce-79t87 -o custom-columns=NAME:.metadata.name,REASON:.status.containerStatuses[0].state.terminated.reason,EXIT:.status.containerStatuses[0].state.terminated.exitCode,START:.status.startTime,END:.status.containerStatuses[0].state.terminated.finishedAt
+NAME                 REASON      EXIT   START                  END
+pairs-reduce-79t87   Completed   0      2026-12-19T15:05:59Z   2026-12-19T15:06:01Z
+$ kubectl --context kind-hw5-go -n hw5 logs pod/pairs-reduce-79t87
+mode=reduce endpoint=http://minio:9000 object=s3://hh-lake/vacancies.jsonl
+bytes=55004037 etag="c0625f9f83f767860e1c17f0e877437a"
+output=parallel.json rows=10000 unique=1790 sum=3665
+sha256=238a4b0038261a60ae3b7d665d6ee491cb3973090267b2dde3a72ac77b515039
+ 45  P|golang,postgresql
+ 33  P|go,golang
+ 29  P|golang,sql
+ 29  P|docker,postgresql
+ 29  P|golang,kubernetes
+ 28  P|docker,golang
+ 25  P|go,postgresql
+ 24  P|git,golang
+ 23  P|postgresql,sql
+ 22  P|golang,linux
+elapsed_s=0.511 rss_MiB=50.93
+cgroup_peak_MiB=42.406
+parallel.json sha256=238a4b0038261a60ae3b7d665d6ee491cb3973090267b2dde3a72ac77b515039

@@ -1,0 +1,24 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pairs-oom
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: pairs
+          image: hw5-pairs:1
+          imagePullPolicy: Never
+          args: ["oom"]
+          envFrom:
+            - secretRef: {name: s3-client}
+          env:
+            - name: S3_ENDPOINT
+              valueFrom:
+                configMapKeyRef: {name: external-s3, key: endpoint}
+          resources:
+            requests: {cpu: 250m, memory: 24Mi}
+            limits: {cpu: "1", memory: 32Mi}

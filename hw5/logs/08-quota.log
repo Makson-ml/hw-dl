@@ -1,0 +1,37 @@
+2026-12-19 18:06:23 +0300
+$ kubectl --context kind-hw5-go -n hw5 apply -f k8s/quota.yaml
+resourcequota/cpu-budget created
+$ kubectl --context kind-hw5-go -n hw5 wait --for=jsonpath={.status.hard.requests\.cpu}=500m resourcequota/cpu-budget --timeout=60s
+resourcequota/cpu-budget condition met
+$ kubectl --context kind-hw5-go -n hw5 apply -f k8s/allowed.yaml
+pod/allowed created
+$ kubectl --context kind-hw5-go -n hw5 wait --timeout=120s --for=condition=Ready pod/allowed
+pod/allowed condition met
+$ kubectl --context kind-hw5-go -n hw5 describe quota
+Name:         cpu-budget
+Namespace:    hw5
+Resource      Used  Hard
+--------      ----  ----
+requests.cpu  400m  500m
+$ kubectl --context kind-hw5-go -n hw5 create -f k8s/excess.yaml
+Error from server (Forbidden): error when creating "k8s/excess.yaml": pods "excess" is forbidden: exceeded quota: cpu-budget, requested: requests.cpu=300m, used: requests.cpu=400m, limited: requests.cpu=500m
+$ kubectl --context kind-hw5-go -n hw5 get pods
+NAME                     READY   STATUS      RESTARTS   AGE
+allowed                  1/1     Running     0          2s
+minio-64b64f6bcd-kd4fc   1/1     Running     0          57s
+pairs-map-0-q9j9x        0/1     Completed   0          41s
+pairs-map-1-g69kt        0/1     Completed   0          41s
+pairs-map-2-df7pp        0/1     Completed   0          41s
+pairs-map-3-k2fzp        0/1     Completed   0          41s
+pairs-oom-vbpxp          0/1     OOMKilled   0          80s
+pairs-profile-kk8jz      0/1     Completed   0          74s
+pairs-reduce-79t87       0/1     Completed   0          28s
+pairs-single-tt7l2       0/1     Completed   0          66s
+$ kubectl --context kind-hw5-go -n hw5 delete pod/allowed
+pod "allowed" deleted from hw5 namespace
+$ kubectl --context kind-hw5-go -n hw5 describe quota
+Name:         cpu-budget
+Namespace:    hw5
+Resource      Used  Hard
+--------      ----  ----
+requests.cpu  100m  500m

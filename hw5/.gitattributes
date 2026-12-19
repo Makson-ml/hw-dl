@@ -1,0 +1,6 @@
+*.pdf binary
+*.png binary
+results/*.json text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+logs/*.log text eol=lf

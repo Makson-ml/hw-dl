@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pairs-reduce
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: pairs
+          image: hw5-pairs:1
+          imagePullPolicy: Never
+          args: ["reduce"]
+          envFrom:
+            - secretRef: {name: s3-client}
+          env:
+            - name: S3_ENDPOINT
+              value: http://minio:9000
+            - name: PARTS
+              value: "4"
+          resources:
+            requests: {cpu: 250m, memory: 48Mi}
+            limits: {cpu: "1", memory: 64Mi}

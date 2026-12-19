@@ -1,0 +1,14 @@
+2026-12-19 18:06:05 +0300
+$ python verify.py
+single: rows=10000 unique=1790 sum=3665 all_pairs=PASS top10=PASS
+parallel: rows=10000 unique=1790 sum=3665 all_pairs=PASS top10=PASS
+ 1  golang, postgresql         45
+ 2  go, golang                 33
+ 3  golang, sql                29
+ 4  docker, postgresql         29
+ 5  golang, kubernetes         29
+ 6  docker, golang             28
+ 7  go, postgresql             25
+ 8  git, golang                24
+ 9  postgresql, sql            23
+10  golang, linux              22

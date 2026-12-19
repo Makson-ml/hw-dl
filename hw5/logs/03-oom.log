@@ -1,0 +1,75 @@
+2026-12-19 18:05:06 +0300
+$ kubectl --context kind-hw5-go -n hw5 apply -f k8s/oom.yaml
+job.batch/pairs-oom created
+$ kubectl --context kind-hw5-go -n hw5 wait --for=condition=Failed --timeout=150s job/pairs-oom
+job.batch/pairs-oom condition met
+$ kubectl --context kind-hw5-go -n hw5 get pods -l job-name=pairs-oom -o name
+pod/pairs-oom-vbpxp
+$ kubectl --context kind-hw5-go -n hw5 get pod/pairs-oom-vbpxp -o custom-columns=NAME:.metadata.name,REASON:.status.containerStatuses[0].state.terminated.reason,EXIT:.status.containerStatuses[0].state.terminated.exitCode,START:.status.startTime,END:.status.containerStatuses[0].state.terminated.finishedAt
+NAME              REASON      EXIT   START                  END
+pairs-oom-vbpxp   OOMKilled   137    2026-12-19T15:05:07Z   2026-12-19T15:05:09Z
+$ kubectl --context kind-hw5-go -n hw5 logs pod/pairs-oom-vbpxp
+mode=oom endpoint=http://172.22.0.3:9000 object=s3://hh-lake/vacancies.jsonl
+$ kubectl --context kind-hw5-go -n hw5 describe pod/pairs-oom-vbpxp
+Name:             pairs-oom-vbpxp
+Namespace:        hw5
+Priority:         0
+Service Account:  default
+Node:             hw5-go-control-plane/172.22.0.2
+Start Time:       Sat, 19 Dec 2026 18:05:07 +0300
+Labels:           batch.kubernetes.io/controller-uid=89ea571a-e2fd-4a33-a821-962b277e23a4
+                  batch.kubernetes.io/job-name=pairs-oom
+                  controller-uid=89ea571a-e2fd-4a33-a821-962b277e23a4
+                  job-name=pairs-oom
+Annotations:      <none>
+Status:           Failed
+IP:               10.244.0.5
+IPs:
+  IP:           10.244.0.5
+Controlled By:  Job/pairs-oom
+Containers:
+  pairs:
+    Container ID:  containerd://a0936c4b7db8d6aeff554820d23486f7e959164992bdebbf63c7933cca2f135b
+    Image:         hw5-pairs:1
+    Image ID:      sha256:ae3e9be1cbb132b3b31de49e3062793ae4caa88371d1bab9550a0023c424a8a5
+    Port:          <none>
+    Host Port:     <none>
+    Args:
+      oom
+    State:          Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Sat, 19 Dec 2026 18:05:08 +0300
+      Finished:     Sat, 19 Dec 2026 18:05:09 +0300
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:     1
+      memory:  32Mi
+    Requests:
+      cpu:     250m
+      memory:  24Mi
+    Environment Variables from:
+      s3-client  Secret  Optional: false
+    Environment:
+      S3_ENDPOINT:  <set to the key 'endpoint' of config map 'external-s3'>  Optional: false
+    Mounts:         <none>
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
+Volumes:                      <none>
+QoS Class:                    Burstable
+Node-Selectors:               <none>
+Tolerations:                  node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                              node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  5s    default-scheduler  Successfully assigned hw5/pairs-oom-vbpxp to hw5-go-control-plane
+  Normal  Pulled     5s    kubelet            spec.containers{pairs}: Container image "hw5-pairs:1" already present on machine
+  Normal  Created    4s    kubelet            spec.containers{pairs}: Created container: pairs
+  Normal  Started    4s    kubelet            spec.containers{pairs}: Started container pairs

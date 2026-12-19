@@ -1,0 +1,57 @@
+2026-12-19 18:05:12 +0300
+$ kubectl --context kind-hw5-go -n hw5 apply -f k8s/profile.yaml
+job.batch/pairs-profile created
+$ kubectl --context kind-hw5-go -n hw5 wait --for=condition=Complete --timeout=150s job/pairs-profile
+job.batch/pairs-profile condition met
+$ kubectl --context kind-hw5-go -n hw5 get pods -l job-name=pairs-profile -o name
+pod/pairs-profile-kk8jz
+$ kubectl --context kind-hw5-go -n hw5 get pod/pairs-profile-kk8jz -o custom-columns=NAME:.metadata.name,REASON:.status.containerStatuses[0].state.terminated.reason,EXIT:.status.containerStatuses[0].state.terminated.exitCode,START:.status.startTime,END:.status.containerStatuses[0].state.terminated.finishedAt
+NAME                  REASON      EXIT   START                  END
+pairs-profile-kk8jz   Completed   0      2026-12-19T15:05:13Z   2026-12-19T15:05:15Z
+$ kubectl --context kind-hw5-go -n hw5 logs pod/pairs-profile-kk8jz
+mode=profile endpoint=http://172.22.0.3:9000 object=s3://hh-lake/vacancies.jsonl
+bytes=55004037 etag="c0625f9f83f767860e1c17f0e877437a"
+index=0 range=[0,55004037)
+output=profile.json rows=10000 unique=1790 sum=3665
+sha256=981a47462e05d029126dc761e1064e25a8ade29a89c6f813a94dd49e1c7fff1c
+ 45  P|golang,postgresql
+ 33  P|go,golang
+ 29  P|golang,sql
+ 29  P|docker,postgresql
+ 29  P|golang,kubernetes
+ 28  P|docker,golang
+ 25  P|go,postgresql
+ 24  P|git,golang
+ 23  P|postgresql,sql
+ 22  P|golang,linux
+elapsed_s=1.423 rss_MiB=50.72
+cgroup_peak_MiB=47.238
+ceil(47.238 MiB * 1.25 / 8) * 8 = 64 MiB
+$ kubectl --context kind-hw5-go -n hw5 apply -f k8s/single.yaml
+job.batch/pairs-single created
+$ kubectl --context kind-hw5-go -n hw5 wait --for=condition=Complete --timeout=150s job/pairs-single
+job.batch/pairs-single condition met
+$ kubectl --context kind-hw5-go -n hw5 get pods -l job-name=pairs-single -o name
+pod/pairs-single-tt7l2
+$ kubectl --context kind-hw5-go -n hw5 get pod/pairs-single-tt7l2 -o custom-columns=NAME:.metadata.name,REASON:.status.containerStatuses[0].state.terminated.reason,EXIT:.status.containerStatuses[0].state.terminated.exitCode,START:.status.startTime,END:.status.containerStatuses[0].state.terminated.finishedAt
+NAME                 REASON      EXIT   START                  END
+pairs-single-tt7l2   Completed   0      2026-12-19T15:05:21Z   2026-12-19T15:05:25Z
+$ kubectl --context kind-hw5-go -n hw5 logs pod/pairs-single-tt7l2
+mode=single endpoint=http://172.22.0.3:9000 object=s3://hh-lake/vacancies.jsonl
+bytes=55004037 etag="c0625f9f83f767860e1c17f0e877437a"
+index=0 range=[0,55004037)
+output=single.json rows=10000 unique=1790 sum=3665
+sha256=981a47462e05d029126dc761e1064e25a8ade29a89c6f813a94dd49e1c7fff1c
+ 45  P|golang,postgresql
+ 33  P|go,golang
+ 29  P|golang,sql
+ 29  P|docker,postgresql
+ 29  P|golang,kubernetes
+ 28  P|docker,golang
+ 25  P|go,postgresql
+ 24  P|git,golang
+ 23  P|postgresql,sql
+ 22  P|golang,linux
+elapsed_s=2.027 rss_MiB=50.89
+cgroup_peak_MiB=42.387
+single.json sha256=981a47462e05d029126dc761e1064e25a8ade29a89c6f813a94dd49e1c7fff1c
