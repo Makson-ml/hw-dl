@@ -1,0 +1,12 @@
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+decision7       vacancies       0          75              150             75              rdkafka-794c2822-8805-411f-9e15-c689c6e89d90 /172.23.0.3     rdkafka
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+sink7           answers         0          75              75              0               rdkafka-f5bcc8b9-3768-45e6-9a9f-eb0254c4cdde /172.23.0.3     rdkafka
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+decision7       vacancies       0          150             150             0               -               -               -
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+sink7           answers         0          150             150             0               -               -               -
