@@ -1,3 +1,4 @@
+import os
 import duckdb
 import json
 
@@ -6,11 +7,11 @@ con.execute("INSTALL httpfs; LOAD httpfs;")
 con.execute("SET lambda_syntax='ENABLE_SINGLE_ARROW';")
 con.execute("""
     SET s3_endpoint='127.0.0.1:9000';
-    SET s3_access_key_id='test';
-    SET s3_secret_access_key='test';
     SET s3_url_style='path';
     SET s3_use_ssl=false;
 """)
+con.execute("SET s3_access_key_id = ?", [os.getenv("AWS_ACCESS_KEY_ID", "test")])
+con.execute("SET s3_secret_access_key = ?", [os.getenv("AWS_SECRET_ACCESS_KEY", "test")])
 
 query = """
 WITH raw_data AS (
@@ -93,9 +94,9 @@ if mr_data == duckdb_results:
 else:
     print("ОБНАРУЖЕНЫ РАСХОЖДЕНИЯ")
     mismatches = []
-    for k in mr_data:
-        if k in duckdb_results and mr_data[k] != duckdb_results[k]:
-            mismatches.append(f"{k} | MR: {mr_data[k]} | DuckDB: {duckdb_results[k]}")
+    for k in sorted(mr_data.keys() | duckdb_results.keys()):
+        if mr_data.get(k) != duckdb_results.get(k):
+            mismatches.append(f"{k} | MR: {mr_data.get(k)} | DuckDB: {duckdb_results.get(k)}")
     print(f"Несовпадений по числам: {len(mismatches)}")
     for m in mismatches[:5]:
         print(f"   -> {m}")

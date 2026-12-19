@@ -1,3 +1,4 @@
+import os
 import duckdb
 import json
 
@@ -6,11 +7,11 @@ con.execute("INSTALL httpfs; LOAD httpfs;")
 con.execute("SET lambda_syntax='ENABLE_SINGLE_ARROW';")
 con.execute("""
     SET s3_endpoint='127.0.0.1:9000';
-    SET s3_access_key_id='test';
-    SET s3_secret_access_key='test';
     SET s3_url_style='path';
     SET s3_use_ssl=false;
 """)
+con.execute("SET s3_access_key_id = ?", [os.getenv("AWS_ACCESS_KEY_ID", "test")])
+con.execute("SET s3_secret_access_key = ?", [os.getenv("AWS_SECRET_ACCESS_KEY", "test")])
 
 print("=== ЭТАП 5: ВЛИЯНИЕ НАВЫКОВ НА ЗАРПЛАТУ ===")
 
@@ -41,7 +42,7 @@ with_sal AS (
             WHEN salary IS NOT NULL AND salary.from IS NOT NULL THEN CAST(salary.from AS INT)
             WHEN salary IS NOT NULL AND salary.to IS NOT NULL THEN CAST(salary.to AS INT)
             ELSE NULL END as avg_sal
-    FROM filtered WHERE salary IS NOT NULL
+    FROM filtered WHERE salary.currency = 'RUR' AND (salary.from IS NOT NULL OR salary.to IS NOT NULL)
 ),
 unnested AS (
     SELECT DISTINCT vacancy_id, avg_sal, lower(trim(CAST(skill AS VARCHAR))) as skill
@@ -66,7 +67,7 @@ ORDER BY diff DESC;
 
 df_sal = con.execute(salary_query).fetchdf()
 print(df_sal.to_string(index=False))
-df_sal.to_csv("salary_impact.csv", index=False)
+df_sal.to_csv("salary_impact_rur.csv", index=False)
 
 print("\n=== ЭТАП 6: РЕГИОНАЛЬНЫЙ АНАЛИЗ ===")
 
@@ -97,7 +98,7 @@ with_sal AS (
             WHEN salary IS NOT NULL AND salary.from IS NOT NULL THEN CAST(salary.from AS INT)
             WHEN salary IS NOT NULL AND salary.to IS NOT NULL THEN CAST(salary.to AS INT)
             ELSE NULL END as avg_sal
-    FROM filtered WHERE salary IS NOT NULL
+    FROM filtered WHERE salary.currency = 'RUR' AND (salary.from IS NOT NULL OR salary.to IS NOT NULL)
 )
 SELECT region, COUNT(*) as vacancies, MEDIAN(avg_sal) as median_salary, AVG(avg_sal) as avg_salary
 FROM with_sal
@@ -108,6 +109,6 @@ ORDER BY median_salary DESC;
 
 df_reg = con.execute(region_query).fetchdf()
 print(df_reg.to_string(index=False))
-df_reg.to_csv("region_stats.csv", index=False)
+df_reg.to_csv("region_stats_rur.csv", index=False)
 
-print("\nСохранено в salary_impact.csv и region_stats.csv")
+print("\nСохранено в salary_impact_rur.csv и region_stats_rur.csv")

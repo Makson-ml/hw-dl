@@ -1,0 +1,56 @@
+Выдержки из сохранённых снимков терминала. Пропущены служебные строки.
+Это расшифровка, а не новые журналы координаторов.
+
+02_zk_recovery.png, 03_two_nodes_down.png, 04_zk_roles.png
+
+docker exec -it zk1 zkServer.sh status
+Mode: follower
+docker stop zk1
+zk1
+docker exec -it zk2 zkServer.sh status
+Mode: follower
+docker exec -it zk3 zkServer.sh status
+Mode: leader
+docker stop zk2
+zk2
+docker exec -it zk3 zkServer.sh status
+Error contacting service. It is probably not running.
+docker start zk1 zk2
+zk1
+zk2
+docker exec -it zk3 zkServer.sh status
+Mode: follower
+
+05_ephemeral_create.png, 06_ephemeral_gone.png
+
+create -e /test_coordinator "I_am_alive"
+Created /test_coordinator
+get /test_coordinator
+I_am_alive
+
+get /test_coordinator
+Node does not exist: /test_coordinator
+
+09_failover_no_fencing.png
+
+[15:14:10] [coord_12224] BECAME LEADER. My epoch: 1
+[15:14:14] [coord_12224] Checkpoint saved: 27233727 bytes
+[15:14:15] [coord_12224] Stop signal received
+[15:14:15] [coord_12224] Coordinator stopped
+[15:14:15] [coord_2300] BECAME LEADER. My epoch: 2
+[15:14:15] [coord_2300] Loaded checkpoint: processed 27233727 bytes
+[15:14:20] [coord_2300] Checkpoint saved: 55004037 bytes
+[15:14:20] [coord_2300] Writing result WITHOUT epoch protection...
+[15:14:20] [coord_2300] Result written (may have overwritten new leader's data!)
+
+08_failover_with_fencing.png
+
+[15:26:35] [coord_6104] Checkpoint saved: 43990667 bytes
+[15:26:35] [coord_6104] Stop signal received
+[15:26:35] [coord_6104] Coordinator stopped
+[15:26:36] [coord_27164] BECAME LEADER. My epoch: 2
+[15:26:36] [coord_27164] Loaded checkpoint: processed 43990667 bytes
+[15:26:38] [coord_27164] Result successfully and safely written (Epoch 2)
+[15:26:50] [coord_27344] BECAME LEADER. My epoch: 3
+[15:26:50] [coord_27344] Loaded checkpoint: processed 55004037 bytes
+[15:26:50] [coord_27344] REJECTED: Result already exists in ZooKeeper. Write cancelled to prevent overwrite.

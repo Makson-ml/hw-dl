@@ -1,3 +1,4 @@
+import os
 import boto3
 import json
 import collections
@@ -5,8 +6,8 @@ import itertools
 import re
 
 S3_ENDPOINT = "http://127.0.0.1:9000"
-ACCESS_KEY = "test"
-SECRET_KEY = "test"
+ACCESS_KEY = os.getenv("AWS_ACCESS_KEY_ID", "test")
+SECRET_KEY = os.getenv("AWS_SECRET_ACCESS_KEY", "test")
 BUCKET = "hh-lake"
 KEY = "vacancies.jsonl"
 CHUNK_SIZE = 2 * 1024 * 1024
@@ -125,6 +126,11 @@ if __name__ == "__main__":
 
     with open("mr_results.json", "w", encoding="utf-8") as f:
         json.dump(serializable_results, f, ensure_ascii=False, indent=2)
+
+    for tag in ("S", "P", "T"):
+        subset = {k: v for k, v in serializable_results.items() if k.startswith(tag + "|")}
+        s3.put_object(Bucket=BUCKET, Key=f"results/{tag}.json",
+                      Body=json.dumps(subset, ensure_ascii=False).encode("utf-8"))
 
     sorted_results = sorted(results.items(), key=lambda x: x[1], reverse=True)
     for k, v in sorted_results[:5]:

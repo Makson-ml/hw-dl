@@ -1,0 +1,39 @@
+skills,n,base,base_n,base_rur,median_rur,diff_rur
+docker + git,3,git,6,225000.0,225000,0.0
+docker + git + postgresql,3,postgresql,9,239750,225000,-14750
+docker + golang,3,golang,13,225000,225000,0
+docker + golang + postgresql,3,golang,13,225000,225000,0
+docker + golang + sql,3,golang,13,225000,225000,0
+docker + postgresql,4,postgresql,9,239750,225000.0,-14750.0
+docker + postgresql + sql,3,postgresql,9,239750,225000,-14750
+docker + sql,3,sql,7,225000,225000,0
+git + golang,5,golang,13,225000,225000,0
+git + golang + postgresql,4,golang,13,225000,225000.0,0.0
+git + golang + rabbitmq,3,golang,13,225000,130000,-95000
+git + golang + sql,4,golang,13,225000,225000.0,0.0
+git + postgresql,5,postgresql,9,239750,225000,-14750
+git + postgresql + sql,4,postgresql,9,239750,225000.0,-14750.0
+git + rabbitmq,3,git,6,225000.0,130000,-95000.0
+git + sql,4,sql,7,225000,225000.0,0.0
+go + golang,5,golang,13,225000,175000,-50000
+go + golang + rabbitmq,4,golang,13,225000,290000.0,65000.0
+go + kubernetes,3,go,6,262500.0,350000,87500.0
+go + rabbitmq,4,go,6,262500.0,290000.0,27500.0
+golang + kubernetes,3,golang,13,225000,200000,-25000
+golang + kubernetes + postgresql,3,golang,13,225000,200000,-25000
+golang + kubernetes + rabbitmq,3,golang,13,225000,200000,-25000
+golang + postgresql,8,golang,13,225000,232375.0,7375.0
+golang + postgresql + rabbitmq,4,golang,13,225000,219875.0,-5125.0
+golang + postgresql + sql,6,golang,13,225000,225000.0,0.0
+golang + rabbitmq,6,golang,13,225000,219875.0,-5125.0
+golang + rabbitmq + sql,3,golang,13,225000,200000,-25000
+golang + redis,3,golang,13,225000,275000,50000
+golang + sql,7,golang,13,225000,225000,0
+golang + ооп,3,golang,13,225000,225000,0
+kubernetes + postgresql,3,postgresql,9,239750,200000,-39750
+kubernetes + postgresql + rabbitmq,3,postgresql,9,239750,200000,-39750
+kubernetes + rabbitmq,3,rabbitmq,6,219875.0,200000,-19875.0
+postgresql + rabbitmq,4,postgresql,9,239750,219875.0,-19875.0
+postgresql + rabbitmq + sql,3,postgresql,9,239750,200000,-39750
+postgresql + sql,6,postgresql,9,239750,225000.0,-14750.0
+rabbitmq + sql,3,sql,7,225000,200000,-25000

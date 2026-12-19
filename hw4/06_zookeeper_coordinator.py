@@ -10,17 +10,20 @@ import collections
 import itertools
 import re
 from datetime import datetime
+from pathlib import Path
 
 ZK_HOSTS = "127.0.0.1:2181,127.0.0.1:2182,127.0.0.1:2183"
 SESSION_TIMEOUT = 10
-LEADER_PATH = "/coordinator/leader_lock"
-CHECKPOINT_PATH = "/coordinator/checkpoint"
-RESULT_PATH = "/coordinator/result"
-EPOCH_PATH = "/coordinator/epoch"
+RUN = os.getenv("ZK_RUN", "default")
+ROOT = f"/coordinator/{RUN}"
+LEADER_PATH = ROOT + "/leader_lock"
+CHECKPOINT_PATH = ROOT + "/checkpoint"
+RESULT_PATH = ROOT + "/result"
+EPOCH_PATH = ROOT + "/epoch"
 
 S3_ENDPOINT = "http://127.0.0.1:9000"
-ACCESS_KEY = "test"
-SECRET_KEY = "test"
+ACCESS_KEY = os.getenv("AWS_ACCESS_KEY_ID", "test")
+SECRET_KEY = os.getenv("AWS_SECRET_ACCESS_KEY", "test")
 BUCKET = "hh-lake"
 KEY = "vacancies.jsonl"
 CHUNK_SIZE = 2 * 1024 * 1024
@@ -35,14 +38,17 @@ class Coordinator:
         self.my_epoch = 0
         self.checkpoint = {"processed_bytes": 0, "results": {}}
         self.enable_fencing = enable_fencing
-        self.logs = []
+        self.log_dir = Path(__file__).parent / "logs"
+        self.log_dir.mkdir(exist_ok=True)
+        self.log_file = self.log_dir / f"{COORDINATOR_ID}_{time.time_ns()}.log"
         self.file_size = 0
 
     def log(self, msg):
-        timestamp = datetime.now().strftime("%H:%M:%S")
+        timestamp = datetime.now().strftime("%H:%M:%S.%f")[:-3]
         log_msg = f"[{timestamp}] [{COORDINATOR_ID}] {msg}"
-        self.logs.append(log_msg)
-        print(log_msg)
+        with self.log_file.open("a", encoding="utf-8") as log:
+            print(log_msg, file=log)
+        print(log_msg, flush=True)
 
     def connect_zk(self):
         self.log(f"Connecting to ZooKeeper (session timeout: {SESSION_TIMEOUT}s)...")
@@ -50,29 +56,39 @@ class Coordinator:
         self.zk.start()
         self.log("Connected to ZooKeeper")
 
-        for path in ["/coordinator", CHECKPOINT_PATH, RESULT_PATH, EPOCH_PATH]:
-            if not self.zk.exists(path):
-                self.zk.create(path, makepath=True)
+        for path in [ROOT, CHECKPOINT_PATH, RESULT_PATH, EPOCH_PATH]:
+            self.zk.ensure_path(path)
 
     def participate_in_election(self):
         self.log("Participating in leader election...")
         while True:
             try:
-                self.zk.create(LEADER_PATH, value=COORDINATOR_ID.encode(), ephemeral=True)
+                _, epoch = self.zk.get(EPOCH_PATH)
+                self.my_epoch = epoch.version + 1
+                tx = self.zk.transaction()
+                tx.create(LEADER_PATH, COORDINATOR_ID.encode(), ephemeral=True)
+                tx.set_data(EPOCH_PATH, str(self.my_epoch).encode(), version=epoch.version)
+                self.commit(tx)
                 self.is_leader = True
-                current_epoch_data, _ = self.zk.get(EPOCH_PATH)
-                current_epoch = int(current_epoch_data.decode()) if current_epoch_data else 0
-                self.my_epoch = current_epoch + 1
-                self.zk.set(EPOCH_PATH, str(self.my_epoch).encode())
                 self.log(f"BECAME LEADER. My epoch: {self.my_epoch}")
-                self.run_computation()
-                return
-            except kazoo.exceptions.NodeExistsError:
+                break
+            except (kazoo.exceptions.NodeExistsError, kazoo.exceptions.BadVersionError):
                 self.is_leader = False
                 self.log("Not leader, waiting...")
                 while self.zk.exists(LEADER_PATH):
                     time.sleep(1)
                 self.log("Leader node disappeared. Retrying election...")
+
+        self.run_computation()
+
+    def commit(self, tx):
+        results = tx.commit()
+        for result in results:
+            if isinstance(result, Exception) and not isinstance(result, kazoo.exceptions.RolledBackError):
+                raise result
+        if any(isinstance(result, Exception) for result in results):
+            raise RuntimeError("Transaction rolled back")
+        return results[-1]
 
     def load_checkpoint(self):
         try:
@@ -80,12 +96,19 @@ class Coordinator:
             if data:
                 self.checkpoint = json.loads(data.decode())
                 self.log(f"Loaded checkpoint: processed {self.checkpoint['processed_bytes']} bytes")
-        except Exception:
+        except kazoo.exceptions.NoNodeError:
             self.log("Checkpoint not found, starting from scratch")
 
     def save_checkpoint(self):
         data = json.dumps(self.checkpoint).encode()
-        self.zk.set(CHECKPOINT_PATH, data)
+        tx = self.zk.transaction()
+        tx.check(EPOCH_PATH, self.my_epoch)
+        tx.set_data(CHECKPOINT_PATH, data)
+        try:
+            self.commit(tx)
+        except kazoo.exceptions.BadVersionError:
+            self.log("Stale checkpoint skipped")
+            return
         self.log(f"Checkpoint saved: {self.checkpoint['processed_bytes']} bytes")
 
     def get_file_size(self):
@@ -147,7 +170,7 @@ class Coordinator:
                     local_counts[('P', pair)] += 1
                 for triple in itertools.combinations(skills, 3):
                     local_counts[('T', triple)] += 1
-            except:
+            except json.JSONDecodeError:
                 continue
         return local_counts
 
@@ -180,33 +203,29 @@ class Coordinator:
         self.write_result()
 
     def write_result(self):
-        result_data = json.dumps(self.checkpoint["results"], ensure_ascii=False, indent=2)
-
+        counts = self.checkpoint["results"]
+        reference = Path(__file__).resolve().parents[1] / "hw3" / "mr_results.json"
+        if counts != json.loads(reference.read_text(encoding="utf-8")):
+            raise ValueError("Result differs from HW3")
+        self.log(f"HW3 match: {len(counts)} keys")
+        key = f"results/{RUN}/epoch-{self.my_epoch}-{COORDINATOR_ID}.json"
+        s3 = boto3.client("s3", endpoint_url=S3_ENDPOINT, aws_access_key_id=ACCESS_KEY,
+                          aws_secret_access_key=SECRET_KEY)
+        s3.put_object(Bucket=BUCKET, Key=key, Body=json.dumps(counts, ensure_ascii=False).encode())
+        pointer = json.dumps({"epoch": self.my_epoch, "key": key}).encode()
         if self.enable_fencing:
-            self.log(f"Attempting to write result with epoch protection (epoch {self.my_epoch})...")
-
-            if self.zk.exists(RESULT_PATH):
-                existing_data, _ = self.zk.get(RESULT_PATH)
-                if existing_data:
-                    self.log(f"REJECTED: Result already exists in ZooKeeper. Write cancelled to prevent overwrite.")
-                    return False
-
-            current_epoch_data, _ = self.zk.get(EPOCH_PATH)
-            current_epoch = int(current_epoch_data.decode()) if current_epoch_data else 0
-
-            if current_epoch != self.my_epoch:
-                self.log(
-                    f"REJECTED: Current epoch in ZK ({current_epoch}) does not match my epoch ({self.my_epoch}). Write cancelled.")
+            tx = self.zk.transaction()
+            tx.check(EPOCH_PATH, self.my_epoch)
+            tx.set_data(RESULT_PATH, pointer, version=0)
+            try:
+                stat = self.commit(tx)
+            except kazoo.exceptions.BadVersionError:
+                self.log(f"BadVersionError: rejected epoch {self.my_epoch}")
                 return False
-
-            self.zk.set(RESULT_PATH, result_data.encode())
-            self.log(f"Result successfully and safely written (Epoch {self.my_epoch})")
-            return True
         else:
-            self.log("Writing result WITHOUT epoch protection...")
-            self.zk.set(RESULT_PATH, result_data.encode())
-            self.log("Result written (may have overwritten new leader's data!)")
-            return True
+            stat = self.zk.set(RESULT_PATH, pointer)
+        self.log(f"Записал результат {key}, version={stat.version}")
+        return True
 
     def stop(self):
         if self.zk:
@@ -216,13 +235,12 @@ class Coordinator:
 
 
 if __name__ == "__main__":
-    enable_fencing = len(sys.argv) > 1 and sys.argv[1] == "--fencing"
+    enable_fencing = os.getenv("FENCING") == "1" or "--fencing" in sys.argv
     coord = Coordinator(enable_fencing=enable_fencing)
 
 
     def signal_handler(sig, frame):
         coord.log("Stop signal received")
-        coord.stop()
         sys.exit(0)
 
 
@@ -234,4 +252,6 @@ if __name__ == "__main__":
         coord.participate_in_election()
     except Exception as e:
         coord.log(f"Error: {e}")
+        raise
+    finally:
         coord.stop()

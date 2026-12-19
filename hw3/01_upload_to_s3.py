@@ -4,8 +4,8 @@ import boto3
 
 FOLDER_PATH = "./hh"
 S3_ENDPOINT = "http://127.0.0.1:9000"
-ACCESS_KEY = "test"
-SECRET_KEY = "test"
+ACCESS_KEY = os.getenv("AWS_ACCESS_KEY_ID", "test")
+SECRET_KEY = os.getenv("AWS_SECRET_ACCESS_KEY", "test")
 BUCKET_NAME = "hh-lake"
 OUTPUT_FILENAME = "vacancies.jsonl"
 
@@ -17,10 +17,8 @@ def setup_s3():
         aws_access_key_id=ACCESS_KEY,
         aws_secret_access_key=SECRET_KEY
     )
-    try:
+    if BUCKET_NAME not in {b["Name"] for b in s3.list_buckets()["Buckets"]}:
         s3.create_bucket(Bucket=BUCKET_NAME)
-    except Exception:
-        pass
     return s3
 
 
@@ -33,7 +31,7 @@ def convert_and_upload(s3_client):
     temp_file = "temp_vacancies.jsonl"
 
     with open(temp_file, 'w', encoding='utf-8') as out:
-        for filename in os.listdir(FOLDER_PATH):
+        for filename in sorted(os.listdir(FOLDER_PATH)):
             if not filename.endswith('.json'):
                 continue
 
